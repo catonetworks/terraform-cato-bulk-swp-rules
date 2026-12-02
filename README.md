@@ -7,7 +7,7 @@
 
 Bulk-manages the Cato **Site Web Proxy (siteWebProxy)** policy from a single
 JSON export: sections and rules (flat policy - no sub-policies exist for this
-type), with ordering and publishing via `cato_bulk_swp_move_rule`.
+type), with ordering and publishing via `cato_bulk_site_web_proxy_move_rule`.
 
 ## Resources managed
 
@@ -15,11 +15,11 @@ type), with ordering and publishing via `cato_bulk_swp_move_rule`.
 |---|---|---|
 | `cato_site_web_proxy_section.sections` | `section_name` | created `LAST_IN_POLICY`; ordered by the move resource |
 | `cato_site_web_proxy_rule.rules` | rule name | placement: managed section -> `LAST_IN_SECTION`; sectionless -> `LAST_IN_POLICY` |
-| `cato_bulk_swp_move_rule.all_swp_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
+| `cato_bulk_site_web_proxy_move_rule.all_swp_rules` | - | orders sections (`section_index`) and rules (`index_in_section`) and **publishes** |
 | `cato_site_web_proxy_policy.policy` | - | optional account-level enable/disable toggle (`policy_enabled` variable) |
 
 **Publishing:** the rule/section resources save to the draft policy only -
-`cato_bulk_swp_move_rule` is this stack's single publisher. Site Web Proxy ships
+`cato_bulk_site_web_proxy_move_rule` is this stack's single publisher. Site Web Proxy ships
 **disabled** on new tenants - set `policy_enabled = true` (or enable it in
 the CMA) for published rules to take effect.
 
@@ -71,7 +71,7 @@ through export).
 
 ### How Rule Ordering Works
 
-`cato_bulk_swp_move_rule.all_swp_rules` reads `section_index` (from
+`cato_bulk_site_web_proxy_move_rule.all_swp_rules` reads `section_index` (from
 `sections[]`) and `index_in_section` (from `rules_in_sections[]`) to order
 sections and the rules within them, then republishes the policy on every
 apply. Rows in `rules_in_sections[]` with `section_name: ""` have no managed
@@ -163,7 +163,7 @@ Once the plan is clean, adopt the resources into state:
 terraform apply
 ```
 
-`cato_bulk_swp_move_rule` is plan-time orchestration - it republishes the
+`cato_bulk_site_web_proxy_move_rule` is plan-time orchestration - it republishes the
 whole policy on every apply and has no persisted object of its own to
 import, so it never appears in `migration.tf`. Same for the optional
 `cato_site_web_proxy_policy` enable/disable toggle: it's a tenant-wide
@@ -181,7 +181,7 @@ An imperative alternative to Option A, for when native import blocks aren't prac
 ```bash
 catocli import swp_rules_to_tf config_data/all_swp_rules_and_sections.json \
   --module-name module.swp_rules --auto-approve
-terraform plan   # expect: only cato_bulk_swp_move_rule to add
+terraform plan   # expect: only cato_bulk_site_web_proxy_move_rule to add
 ```
 
 **Parameters:**
@@ -229,7 +229,7 @@ If unintended changes are made directly to sections in the Cato Management Appli
    ```bash
    terraform apply
    ```
-   This will restore managed sections (and ordering, via `cato_bulk_swp_move_rule`) to match your Terraform configuration. Rules are not covered, since `cato_site_web_proxy_rule` is not yet a released, stateful resource - see the rule-import limitation above.
+   This will restore managed sections (and ordering, via `cato_bulk_site_web_proxy_move_rule`) to match your Terraform configuration. Rules are not covered, since `cato_site_web_proxy_rule` is not yet a released, stateful resource - see the rule-import limitation above.
 
 2. **Alternatively, re-export and compare:**
    ```bash
@@ -303,7 +303,7 @@ These example outputs demonstrate various practical applications:
 - `cato_site_web_proxy_rule` is not a released provider resource as of this
   writing (blocked upstream on an API `addRule` defect) - only
   `cato_site_web_proxy_section` supports import today.
-- `cato_bulk_swp_move_rule` and the `cato_site_web_proxy_policy` toggle are
+- `cato_bulk_site_web_proxy_move_rule` and the `cato_site_web_proxy_policy` toggle are
   outside the JSON-driven import flow regardless (see above).
 
 <!-- BEGIN_TF_DOCS -->
@@ -329,7 +329,7 @@ No modules.
 
 | Name | Type |
 |------|------|
-| [cato_bulk_swp_move_rule.all_swp_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_swp_move_rule) | resource |
+| [cato_bulk_site_web_proxy_move_rule.all_swp_rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/bulk_swp_move_rule) | resource |
 | [cato_site_web_proxy_policy.policy](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/site_web_proxy_policy) | resource |
 | [cato_site_web_proxy_rule.rules](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/site_web_proxy_rule) | resource |
 | [cato_site_web_proxy_section.sections](https://registry.terraform.io/providers/catonetworks/cato/latest/docs/resources/site_web_proxy_section) | resource |

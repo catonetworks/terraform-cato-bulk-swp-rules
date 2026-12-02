@@ -3,7 +3,7 @@
 # Bulk-manages the Cato Site Web Proxy (siteWebProxy) policy from one JSON
 # export produced by `catocli export swp_rules`:
 #   sections[] / rules[] / rules_in_sections[] - flat policy, no sub-policies.
-# cato_bulk_swp_move_rule applies ordering and republishes.
+# cato_bulk_site_web_proxy_move_rule applies ordering and republishes.
 # Rule fields: fqdn, port, allowedDestinationProtocol, shouldAssociateWithAllSites, associatedSite refs, authenticationConfig (Kerberos; encrypted keytab is write-only).
 
 locals {
@@ -116,7 +116,7 @@ resource "cato_site_web_proxy_rule" "rules" {
 }
 
 # Ordering + republish on changes.
-resource "cato_bulk_swp_move_rule" "all_swp_rules" {
+resource "cato_bulk_site_web_proxy_move_rule" "all_swp_rules" {
   depends_on = [cato_site_web_proxy_section.sections, cato_site_web_proxy_rule.rules]
 
   section_data = local.move_section_data
